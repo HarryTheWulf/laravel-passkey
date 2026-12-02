@@ -1,0 +1,40 @@
+[package]
+name = "laravel-passkeys"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "Passwordless authentication with WebAuthn passkeys for Laravel Rust: a port of Laravel Passkeys."
+repository = "https://github.com/rivervo/laravel-passkeys"
+readme = "README.md"
+keywords = ["laravel", "passkeys", "webauthn", "passwordless", "authentication"]
+categories = ["web-programming", "authentication"]
+include = ["src/**", "database/migrations/**", "resources/**", "build.rs", "Cargo.toml", "README.md", "LICENSE.md", "rustfmt.toml"]
+
+[features]
+## Enables Laravel's SQLite driver. Applications usually enable their driver on `laravel-rust`
+## themselves, so these features only matter when nothing else selects a driver.
+sqlite = ["laravel-rust/database-sqlite"]
+## Enables Laravel's PostgreSQL driver.
+postgres = ["laravel-rust/database-postgres"]
+## Enables Laravel's MySQL and MariaDB driver.
+mysql = ["laravel-rust/database-mysql"]
+
+[dependencies]
+laravel-rust = { version = "0.1.4", default-features = false, features = ["database"] }
+base64 = "0.22"
+hex = "0.4"
+hmac = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_cbor_2 = "0.13"
+serde_json = "1"
+sha2 = "0.11"
+url = "2"
+webauthn-rs-core = "0.6.2"
+
+[dev-dependencies]
+laravel-rust = { version = "0.1.4", default-features = false, features = ["database", "database-sqlite"] }
+p256 = { version = "0.13", features = ["ecdsa"] }
+
+[package.metadata.docs.rs]
+features = ["sqlite"]
