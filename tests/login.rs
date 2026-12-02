@@ -284,3 +284,29 @@ async fn confirmation_requires_authentication(app: Application) {
         .await
         .assert_status(401);
 }
+
+#[laravel::test]
+async fn a_throttle_that_cant_be_applied_stops_the_application_from_booting() {
+    for throttle in ["throttle:passkeys", "throttle:6,1,passkeys", "throttle:six,1"] {
+        let error = common::configure()
+            .with_config(move |config, _| {
+                config.section_mut::<laravel_passkey::PasskeysConfig>().throttle = Some(throttle.to_owned());
+            })
+            .create()
+            .boot()
+            .await
+            .expect_err("booting should fail")
+            .to_string();
+
+        assert!(error.contains("throttle"), "{throttle}: {error}");
+    }
+}
+
+#[laravel::test(app = common::create_app)]
+async fn the_login_routes_are_throttled(app: Application) {
+    for _ in 0..6 {
+        app.get("/passkeys/login/options").await.assert_ok();
+    }
+
+    app.get("/passkeys/login/options").await.assert_status(429);
+}

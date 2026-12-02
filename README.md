@@ -99,7 +99,7 @@ The settings are those of `config/passkeys.php`, with the same defaults:
 | `user_handle_secret` | `PASSKEYS_USER_HANDLE_SECRET`, or `APP_KEY` | derives each user's stable WebAuthn user handle |
 | `timeout` | `60000` | how long a ceremony may take, in milliseconds |
 | `guard` | `web` | the guard that logs users in |
-| `throttle` | `throttle:6,1` | the rate limit of the routes; `None` turns it off |
+| `throttle` | `throttle:6,1` | the rate limit of the routes, as `throttle:{max},{minutes}`; `None` turns it off, and any other form stops the application from booting |
 | `redirect` | `/` | where users go after a passkey login |
 | `password_timeout` | `10800` | how long a password confirmation lasts, in seconds (Laravel's `auth.password_timeout`) |
 | `password_confirm_url` | `/confirm-password` | where an unconfirmed browser is sent (Laravel's `password.confirm` route) |

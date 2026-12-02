@@ -138,7 +138,11 @@ impl<U: PasskeyAuthenticatable> ServiceProvider for PasskeysServiceProvider<U> {
     }
 
     async fn boot(&self, app: &Container) -> laravel::Result<()> {
-        let guard = &app.config().section::<PasskeysConfig>().guard;
+        let config = app.config().section::<PasskeysConfig>();
+        let guard = &config.guard;
+
+        // An unreadable throttle would leave the passkey routes unthrottled...
+        config.throttle_limit()?;
 
         if guard != "web" {
             return Err(fail(format!(
@@ -154,6 +158,8 @@ impl<U: PasskeyAuthenticatable> ServiceProvider for PasskeysServiceProvider<U> {
 fn routes<U: PasskeyAuthenticatable>(route: &mut Router, config: &PasskeysConfig, management: &MiddlewareGroup) {
     let throttle = config
         .throttle_limit()
+        .ok()
+        .flatten()
         .map(|(max, minutes)| MiddlewareGroup::new().with(Throttle::per(max, minutes.minutes())))
         .unwrap_or_default();
 

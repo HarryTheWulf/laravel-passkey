@@ -134,13 +134,33 @@ impl PasskeysConfig {
             .unwrap_or_default()
     }
 
-    /// The throttle's maximum attempts and decay minutes, from `throttle:{max},{minutes}`.
-    pub(crate) fn throttle_limit(&self) -> Option<(u32, i64)> {
-        let throttle = self.throttle.as_deref()?.trim();
-        let throttle = throttle.strip_prefix("throttle:").unwrap_or(throttle);
+    /// The throttle's maximum attempts and decay minutes, from `throttle:{max},{minutes}`, or
+    /// `None` when throttling is off (no throttle, or an empty one).
+    ///
+    /// # Errors
+    ///
+    /// Fails for a throttle this port can't apply, such as a named rate limiter
+    /// (`throttle:passkeys`) or one with a key prefix (`throttle:6,1,passkeys`), so the passkey
+    /// routes are never left unthrottled by mistake.
+    pub(crate) fn throttle_limit(&self) -> laravel::Result<Option<(u32, i64)>> {
+        let Some(setting) = self
+            .throttle
+            .as_deref()
+            .map(str::trim)
+            .filter(|throttle| !throttle.is_empty())
+        else {
+            return Ok(None);
+        };
+        let throttle = setting.strip_prefix("throttle:").unwrap_or(setting);
         let (max, minutes) = throttle.split_once(',').unwrap_or((throttle, "1"));
 
-        Some((max.trim().parse().ok()?, minutes.trim().parse().ok()?))
+        match (max.trim().parse::<u32>(), minutes.trim().parse::<i64>()) {
+            (Ok(max), Ok(minutes)) if max > 0 && minutes > 0 => Ok(Some((max, minutes))),
+            _ => Err(crate::errors::fail(format!(
+                "The passkey throttle [{setting}] is not supported: use `throttle:{{max}},{{minutes}}`, such as \
+                 `throttle:6,1`, or `None` to turn throttling off"
+            ))),
+        }
     }
 }
 
