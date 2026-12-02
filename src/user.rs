@@ -18,7 +18,7 @@ use crate::passkey::Passkey;
 /// Implement it with an empty block, as a PHP model `use`s the trait:
 ///
 /// ```ignore
-/// use laravel_passkeys::PasskeyAuthenticatable;
+/// use laravel_passkey::PasskeyAuthenticatable;
 ///
 /// impl PasskeyAuthenticatable for User {}
 /// ```

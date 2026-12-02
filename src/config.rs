@@ -8,7 +8,7 @@ use laravel::config::Section;
 /// `config/passkeys.php`:
 ///
 /// ```ignore
-/// use laravel_passkeys::PasskeysConfig;
+/// use laravel_passkey::PasskeysConfig;
 ///
 /// Application::configure()
 ///     .with_config(|config, _| {

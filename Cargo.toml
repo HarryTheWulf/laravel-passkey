@@ -1,11 +1,11 @@
 [package]
-name = "laravel-passkeys"
+name = "laravel-passkey"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
 description = "Passwordless authentication with WebAuthn passkeys for Laravel Rust: a port of Laravel Passkeys."
-repository = "https://github.com/rivervo/laravel-passkeys"
+repository = "https://github.com/rivervo/laravel-passkey"
 readme = "README.md"
 keywords = ["laravel", "passkeys", "webauthn", "passwordless", "authentication"]
 categories = ["web-programming", "authentication"]

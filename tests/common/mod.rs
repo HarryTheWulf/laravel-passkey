@@ -10,7 +10,7 @@ use laravel::hash::PasswordHash;
 use laravel::model::{create, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
-use laravel_passkeys::{PasskeyAuthenticatable, PasskeysServiceProvider};
+use laravel_passkey::{PasskeyAuthenticatable, PasskeysServiceProvider};
 use p256::ecdsa::signature::Signer;
 use p256::ecdsa::{Signature, SigningKey};
 use serde_cbor_2::Value as Cbor;

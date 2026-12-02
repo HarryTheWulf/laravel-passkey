@@ -4,8 +4,8 @@ use common::{Authenticator, confirmed, create_user};
 use laravel::event;
 use laravel::model::create;
 use laravel::testing::prelude::*;
-use laravel_passkeys::events::{PasskeyDeleted, PasskeyRegistered};
-use laravel_passkeys::{Passkey, PasskeyAuthenticatable, actions};
+use laravel_passkey::events::{PasskeyDeleted, PasskeyRegistered};
+use laravel_passkey::{Passkey, PasskeyAuthenticatable, actions};
 use serde_json::{Value, json};
 
 /// Registers the authenticator's passkey for the user through the routes, as the JS client does.

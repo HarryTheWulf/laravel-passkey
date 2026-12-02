@@ -27,7 +27,7 @@ use crate::user::PasskeyAuthenticatable;
 /// Register it in `src/app.rs`:
 ///
 /// ```ignore
-/// use laravel_passkeys::PasskeysServiceProvider;
+/// use laravel_passkey::PasskeysServiceProvider;
 ///
 /// Application::configure()
 ///     .with_providers(|providers| {

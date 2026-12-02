@@ -3,8 +3,8 @@ mod common;
 use common::{Authenticator, User, create_user};
 use laravel::event;
 use laravel::testing::prelude::*;
-use laravel_passkeys::events::PasskeyVerified;
-use laravel_passkeys::{Passkey, PasskeysServiceProvider, actions};
+use laravel_passkey::events::PasskeyVerified;
+use laravel_passkey::{Passkey, PasskeysServiceProvider, actions};
 use serde_json::json;
 
 /// Registers the authenticator's passkey for the user, as the registration routes do.
@@ -16,7 +16,7 @@ async fn register(user: &User, authenticator: &mut Authenticator) -> laravel::Re
 }
 
 /// The session holding the verification options.
-fn verification_session(options: &laravel_passkeys::VerificationOptions) -> laravel::Result<serde_json::Value> {
+fn verification_session(options: &laravel_passkey::VerificationOptions) -> laravel::Result<serde_json::Value> {
     Ok(json!({ "passkey": { "verification_options": options.to_json()? } }))
 }
 

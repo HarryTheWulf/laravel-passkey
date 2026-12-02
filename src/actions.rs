@@ -4,7 +4,7 @@
 //! with a passkey before a sensitive action, calls them directly:
 //!
 //! ```ignore
-//! use laravel_passkeys::actions;
+//! use laravel_passkey::actions;
 //!
 //! let options = actions::generate_verification_options(Some(&user)).await?;
 //! // Send `options.to_browser()` to the browser, keep `options.to_json()?` in the session...

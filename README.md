@@ -1,6 +1,6 @@
 # Passkeys for Laravel Rust
 
-`laravel-passkeys` is a port of [Laravel Passkeys](https://github.com/laravel/passkeys-server) (`laravel/passkeys`) to [Laravel Rust](https://crates.io/crates/laravel-rust). It adds passwordless authentication with WebAuthn passkeys: users register passkeys on their account, log in with them, and confirm sensitive actions with them.
+`laravel-passkey` is a port of [Laravel Passkeys](https://github.com/laravel/passkeys-server) (`laravel/passkeys`) to [Laravel Rust](https://crates.io/crates/laravel-rust). It adds passwordless authentication with WebAuthn passkeys: users register passkeys on their account, log in with them, and confirm sensitive actions with them.
 
 > [!NOTE]
 > This is a community port maintained by [Rivervo](https://github.com/rivervo). It is not an official Laravel package. It follows laravel/passkeys **v0.3.0**: the same `passkeys` table, routes, request and response JSON, status codes, configuration, events and messages, with Rust naming. The [`@laravel/passkeys`](https://www.npmjs.com/package/@laravel/passkeys) JavaScript client works with it unchanged. WebAuthn is handled by [`webauthn-rs-core`](https://crates.io/crates/webauthn-rs-core) 0.6, the maintained, audited WebAuthn implementation for Rust.
@@ -22,13 +22,13 @@
 Add the crate to your application:
 
 ```shell
-cargo add laravel-passkeys
+cargo add laravel-passkey
 ```
 
 Implement `PasskeyAuthenticatable` for your user model. As a PHP model `use`s the trait, the implementation is empty:
 
 ```rust
-use laravel_passkeys::PasskeyAuthenticatable;
+use laravel_passkey::PasskeyAuthenticatable;
 
 impl PasskeyAuthenticatable for User {}
 ```
@@ -38,7 +38,7 @@ The user needs an integer key. Authenticators show the user's `name` and `email`
 Register the service provider in `src/app.rs` with your user model:
 
 ```rust
-use laravel_passkeys::PasskeysServiceProvider;
+use laravel_passkey::PasskeysServiceProvider;
 
 Application::configure()
     .with_providers(|providers| {
@@ -107,7 +107,7 @@ The settings are those of `config/passkeys.php`, with the same defaults:
 Change them in your application's `with_config` callback:
 
 ```rust
-use laravel_passkeys::PasskeysConfig;
+use laravel_passkey::PasskeysConfig;
 
 Application::configure()
     .with_config(|config, _| {
@@ -128,7 +128,7 @@ The package dispatches PHP's events. Each carries the user, of your model's type
 - `PasskeyDeleted<User>` when a user deletes a passkey.
 
 ```rust
-use laravel_passkeys::events::PasskeyRegistered;
+use laravel_passkey::events::PasskeyRegistered;
 
 #[listener]
 pub async fn notify(event: Event<PasskeyRegistered<User>>) -> laravel::Result<()> {
@@ -160,7 +160,7 @@ Returning `Ok(false)` refuses the login with "Unable to sign in with this accoun
 The actions are public functions, so a sensitive-action flow can verify a passkey of the current user without logging in again, as PHP's `GenerateVerificationOptions` and `VerifyPasskey` do:
 
 ```rust
-use laravel_passkeys::actions::{generate_verification_options, verify_passkey};
+use laravel_passkey::actions::{generate_verification_options, verify_passkey};
 
 let options = generate_verification_options(Some(&user)).await?;
 // ... send the options to the browser, receive the credential ...
@@ -175,7 +175,7 @@ Creating and deleting passkeys requires a recently confirmed password, as Larave
 
 ### Disabling routes
 
-`ignore_routes()` skips the routes, so you can register the handlers in `laravel_passkeys::http` yourself, as `Passkeys::ignoreRoutes()`. `ignore_migrations()` skips the migration when you create the table yourself.
+`ignore_routes()` skips the routes, so you can register the handlers in `laravel_passkey::http` yourself, as `Passkeys::ignoreRoutes()`. `ignore_migrations()` skips the migration when you create the table yourself.
 
 ## Authenticator icons
 
