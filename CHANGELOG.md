@@ -4,6 +4,13 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-04
+
+### Changed
+
+- Requires laravel-rust 0.2 (`laravel::db::migrations!` is now declared at module level). Applications on laravel-rust 0.1 keep using 0.1.x. Thanks @MElkmeshi, #3.
+- Dependencies: base64 0.23 (#2); p256 0.14 in the test suite (#1).
+
 ## 0.1.1 — 2026-12-02
 
 ### Security

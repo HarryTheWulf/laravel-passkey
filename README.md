@@ -14,7 +14,7 @@
 - [Authenticator icons](#authenticator-icons)
 - [Testing](#testing)
 - [Differences from PHP](#differences-from-php)
-- [Not yet ported (planned for 0.2)](#not-yet-ported-planned-for-02)
+- [Not yet ported (planned for a later release)](#not-yet-ported-planned-for-a-later-release)
 - [License](#license)
 
 ## Installation
@@ -200,10 +200,10 @@ cargo test --all-features
 ## Differences from PHP
 
 - **Laravel Rust has a single session guard**, called `web` here, so `guard` accepts only `web`.
-- **Password confirmation is the package's own `RequirePassword` middleware**, reading the same `auth.password_confirmed_at` session key as Laravel's `password.confirm`, because Laravel Rust 0.1 has no such middleware.
+- **Password confirmation is the package's own `RequirePassword` middleware**, reading the same `auth.password_confirmed_at` session key as Laravel's `password.confirm`, because Laravel Rust 0.2 has no such middleware.
 - **Actions are functions, not container-bound classes**, so they are customized by calling them from your own handlers rather than by binding subclasses.
 
-## Not yet ported (planned for 0.2)
+## Not yet ported (planned for a later release)
 
 - **Custom response contracts** (`PasskeyLoginResponse` and the others). Register the `http` handlers yourself with `ignore_routes()` to change the responses.
 - **A custom passkey model** (`Passkeys::usePasskeyModel`). Use model events on `Passkey` instead.

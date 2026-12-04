@@ -1,6 +1,6 @@
 [package]
 name = "laravel-passkey"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
@@ -21,8 +21,8 @@ postgres = ["laravel-rust/database-postgres"]
 mysql = ["laravel-rust/database-mysql"]
 
 [dependencies]
-laravel-rust = { version = ">=0.2, <1", default-features = false, features = ["database"] }
-base64 = "0.22"
+laravel-rust = { version = "0.2", default-features = false, features = ["database"] }
+base64 = "0.23"
 hex = "0.4"
 hmac = "0.13"
 serde = { version = "1", features = ["derive"] }
@@ -33,8 +33,8 @@ url = "2"
 webauthn-rs-core = "0.6.2"
 
 [dev-dependencies]
-laravel-rust = { version = ">=0.2, <1", default-features = false, features = ["database", "database-sqlite"] }
-p256 = { version = "0.13", features = ["ecdsa"] }
+laravel-rust = { version = "0.2", default-features = false, features = ["database", "database-sqlite"] }
+p256 = { version = "0.14", features = ["ecdsa"] }
 
 [package.metadata.docs.rs]
 features = ["sqlite"]

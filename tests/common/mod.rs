@@ -120,7 +120,7 @@ impl Authenticator {
         })
         .to_string();
 
-        let point = self.key.verifying_key().to_encoded_point(false);
+        let point = self.key.verifying_key().to_sec1_point(false);
         let cose_key = Cbor::Map(BTreeMap::from([
             (Cbor::Integer(1), Cbor::Integer(2)),
             (Cbor::Integer(3), Cbor::Integer(-7)),
