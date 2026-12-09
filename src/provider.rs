@@ -39,6 +39,7 @@ laravel::db::migrations!(fn migrations = "database/migrations");
 pub struct PasskeysServiceProvider<U> {
     passkeys: Passkeys<U>,
     management_middleware: MiddlewareGroup,
+    throttle_middleware: Option<MiddlewareGroup>,
     registers_routes: bool,
     registers_migrations: bool,
     marker: PhantomData<fn() -> U>,
@@ -59,6 +60,7 @@ impl<U: PasskeyAuthenticatable> Default for PasskeysServiceProvider<U> {
         Self {
             passkeys: Passkeys::default(),
             management_middleware: MiddlewareGroup::new().with(RequirePassword),
+            throttle_middleware: None,
             registers_routes: true,
             registers_migrations: true,
             marker: PhantomData,
@@ -91,6 +93,13 @@ impl<U: PasskeyAuthenticatable> PasskeysServiceProvider<U> {
     /// `password.confirm`; pass an empty group to turn it off.
     pub fn management_middleware(mut self, middleware: MiddlewareGroup) -> Self {
         self.management_middleware = middleware;
+        self
+    }
+
+    /// Replaces `passkeys.throttle` middleware on the options and submission routes.
+    /// Pass an empty group to disable it.
+    pub fn throttle_middleware(mut self, middleware: MiddlewareGroup) -> Self {
+        self.throttle_middleware = Some(middleware);
         self
     }
 
@@ -130,11 +139,22 @@ impl<U: PasskeyAuthenticatable> ServiceProvider for PasskeysServiceProvider<U> {
         }
 
         if self.registers_routes {
-            let config = app.config().section::<PasskeysConfig>().clone();
-            let management = self.management_middleware.clone();
+            let throttle = self.throttle_middleware.clone().unwrap_or_else(|| {
+                app.config()
+                    .section::<PasskeysConfig>()
+                    .throttle_limit()
+                    .ok()
+                    .flatten()
+                    .map(|(max, minutes)| MiddlewareGroup::new().with(Throttle::per(max, minutes.minutes())))
+                    .unwrap_or_default()
+            });
+            let middleware = RouteMiddleware {
+                management: self.management_middleware.clone(),
+                throttle,
+            };
 
             app.routing().web(move |route| {
-                routes::<U>(route, &config, &management);
+                routes::<U>(route, middleware);
             });
         }
     }
@@ -156,14 +176,14 @@ impl<U: PasskeyAuthenticatable> ServiceProvider for PasskeysServiceProvider<U> {
     }
 }
 
+struct RouteMiddleware {
+    management: MiddlewareGroup,
+    throttle: MiddlewareGroup,
+}
+
 /// Registers the passkey routes, as PHP's `routes/routes.php` does.
-fn routes<U: PasskeyAuthenticatable>(route: &mut Router, config: &PasskeysConfig, management: &MiddlewareGroup) {
-    let throttle = config
-        .throttle_limit()
-        .ok()
-        .flatten()
-        .map(|(max, minutes)| MiddlewareGroup::new().with(Throttle::per(max, minutes.minutes())))
-        .unwrap_or_default();
+fn routes<U: PasskeyAuthenticatable>(route: &mut Router, middleware: RouteMiddleware) {
+    let RouteMiddleware { management, throttle } = middleware;
 
     route
         .get("/passkeys/login/options", http::login_options::<U>)
@@ -175,7 +195,6 @@ fn routes<U: PasskeyAuthenticatable>(route: &mut Router, config: &PasskeysConfig
         .middleware(RedirectIfAuthenticated)
         .middleware(throttle.clone());
 
-    let management = management.clone();
     route.middleware(Authenticate).group(move |route| {
         route
             .get("/passkeys/confirm/options", http::confirm_options::<U>)
