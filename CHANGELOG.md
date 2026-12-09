@@ -4,6 +4,12 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-09
+
+### Changed
+
+- Requires laravel-rust 0.3 (unified database API without sqlx; migrations take `laravel::db::Transaction`). Applications on laravel-rust 0.2 keep using 0.2.x. Thanks @MElkmeshi, #4.
+
 ## 0.2.0 — 2026-12-04
 
 ### Changed

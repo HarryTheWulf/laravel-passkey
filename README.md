@@ -200,7 +200,7 @@ cargo test --all-features
 ## Differences from PHP
 
 - **Laravel Rust has a single session guard**, called `web` here, so `guard` accepts only `web`.
-- **Password confirmation is the package's own `RequirePassword` middleware**, reading the same `auth.password_confirmed_at` session key as Laravel's `password.confirm`, because Laravel Rust 0.2 has no such middleware.
+- **Password confirmation is the package's own `RequirePassword` middleware**, reading the same `auth.password_confirmed_at` session key as Laravel's `password.confirm`, because Laravel Rust has no such middleware.
 - **Actions are functions, not container-bound classes**, so they are customized by calling them from your own handlers rather than by binding subclasses.
 
 ## Not yet ported (planned for a later release)
