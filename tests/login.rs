@@ -2,6 +2,8 @@ mod common;
 
 use common::{Authenticator, User, create_user};
 use laravel::event;
+use laravel::http::MiddlewareGroup;
+use laravel::http::middleware::Throttle;
 use laravel::testing::prelude::*;
 use laravel_passkey::events::PasskeyVerified;
 use laravel_passkey::{Passkey, PasskeysServiceProvider, actions};
@@ -304,9 +306,65 @@ async fn a_throttle_that_cant_be_applied_stops_the_application_from_booting() {
 
 #[laravel::test(app = common::create_app)]
 async fn the_login_routes_are_throttled(app: Application) {
-    for _ in 0..6 {
+    for _ in 0..3 {
         app.get("/passkeys/login/options").await.assert_ok();
+        app.post("/passkeys/login").json(json!({})).await.assert_status(422);
     }
 
     app.get("/passkeys/login/options").await.assert_status(429);
+    app.post("/passkeys/login").json(json!({})).await.assert_status(429);
+}
+
+fn custom_throttle_app() -> Application {
+    let provider = PasskeysServiceProvider::<User>::new()
+        .throttle_middleware(MiddlewareGroup::new().with(Throttle::per_minute(8)));
+    common::configure_with(provider).create()
+}
+
+#[laravel::test(app = custom_throttle_app)]
+async fn custom_throttle_middleware_replaces_the_configured_throttle(app: Application) {
+    for _ in 0..4 {
+        app.get("/passkeys/login/options").await.assert_ok();
+        app.post("/passkeys/login").json(json!({})).await.assert_status(422);
+    }
+
+    app.get("/passkeys/login/options").await.assert_status(429);
+    app.post("/passkeys/login").json(json!({})).await.assert_status(429);
+}
+
+#[laravel::test(app = custom_throttle_app)]
+async fn custom_throttle_middleware_throttles_passkey_registration(app: Application) -> laravel::Result<()> {
+    let user = create_user("Taylor", "taylor@example.com").await?;
+    let options = || {
+        app.get("/user/passkeys/options")
+            .acting_as(&user)
+            .with_session(common::confirmed())
+    };
+    let submit = || {
+        app.post("/user/passkeys")
+            .acting_as(&user)
+            .with_session(common::confirmed())
+            .json(json!({}))
+    };
+
+    for _ in 0..4 {
+        options().await.assert_ok();
+        submit().await.assert_status(422);
+    }
+
+    options().await.assert_status(429);
+    submit().await.assert_status(429);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn empty_throttle_middleware_disables_the_configured_throttle() {
+    let provider = PasskeysServiceProvider::<User>::new().throttle_middleware(MiddlewareGroup::new());
+    let app = common::configure_with(provider).create();
+
+    for _ in 0..12 {
+        app.get("/passkeys/login/options").await.assert_ok();
+        app.post("/passkeys/login").json(json!({})).await.assert_status(422);
+    }
 }

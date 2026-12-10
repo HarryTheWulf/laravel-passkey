@@ -173,6 +173,8 @@ The other actions are `generate_registration_options`, `store_passkey` and `dele
 
 Creating and deleting passkeys requires a recently confirmed password, as Laravel's `password.confirm`. Replace or remove that middleware with `management_middleware(MiddlewareGroup::new())`.
 
+Use `throttle_middleware(group)` to replace the configured throttle on options and submission routes, or pass an empty group to disable it.
+
 ### Disabling routes
 
 `ignore_routes()` skips the routes, so you can register the handlers in `laravel_passkey::http` yourself, as `Passkeys::ignoreRoutes()`. `ignore_migrations()` skips the migration when you create the table yourself.
