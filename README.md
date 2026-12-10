@@ -173,6 +173,8 @@ The other actions are `generate_registration_options`, `store_passkey` and `dele
 
 Creating and deleting passkeys requires a recently confirmed password, as Laravel's `password.confirm`. Replace or remove that middleware with `management_middleware(MiddlewareGroup::new())`.
 
+Use `throttle_middleware(group)` to replace the configured throttle on options and submission routes, or pass an empty group to disable it.
+
 ### Disabling routes
 
 `ignore_routes()` skips the routes, so you can register the handlers in `laravel_passkey::http` yourself, as `Passkeys::ignoreRoutes()`. `ignore_migrations()` skips the migration when you create the table yourself.
@@ -200,7 +202,7 @@ cargo test --all-features
 ## Differences from PHP
 
 - **Laravel Rust has a single session guard**, called `web` here, so `guard` accepts only `web`.
-- **Password confirmation is the package's own `RequirePassword` middleware**, reading the same `auth.password_confirmed_at` session key as Laravel's `password.confirm`, because Laravel Rust 0.2 has no such middleware.
+- **Password confirmation is the package's own `RequirePassword` middleware**, reading the same `auth.password_confirmed_at` session key as Laravel's `password.confirm`, because Laravel Rust has no such middleware.
 - **Actions are functions, not container-bound classes**, so they are customized by calling them from your own handlers rather than by binding subclasses.
 
 ## Not yet ported (planned for a later release)
